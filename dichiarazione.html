@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ho qualcosa da dirti ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #fff5f7;
+      --bg-2: #fde8ef;
+      --bg-3: #fef2eb;
+      --accent: #e85d75;
+      --accent-dark: #cf435c;
+      --accent-soft: rgba(232, 93, 117, 0.14);
+      --text-main: #2d1f26;
+      --text-muted: #6e5862;
+      --card-bg: rgba(255, 255, 255, 0.72);
+      --card-border: rgba(255, 255, 255, 0.9);
+      --shadow: 0 24px 60px rgba(186, 86, 112, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100svh;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Sfumature ambientali animate sullo sfondo */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 380px;
+      height: 380px;
+      background: #ffc6d3;
+      top: -100px;
+      left: -80px;
+    }
+
+    .orb-2 {
+      width: 340px;
+      height: 340px;
+      background: #ffd8be;
+      bottom: -90px;
+      right: -70px;
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 260px;
+      height: 260px;
+      background: #e9d5ff;
+      top: 50%;
+      left: 65%;
+      opacity: 0.45;
+      animation-delay: -8s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, -22px) scale(1.08); }
+    }
+
+    /* Canvas per petali/cuori fluttuanti e coriandoli */
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Card principale effetto vetro */
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 500px;
+      background: var(--card-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid var(--card-border);
+      border-radius: 32px;
+      padding: 44px 36px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+
+    .step {
+      display: none;
+      animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Badge / etichetta superiore */
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 7px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    h1, h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--text-main);
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 6vw, 2.8rem);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: clamp(1.9rem, 5.5vw, 2.5rem);
+      margin-bottom: 18px;
+    }
+
+    .italic-accent {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    p {
+      font-size: 1.02rem;
+      line-height: 1.75;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Busta interattiva (Step 1) */
+    .envelope-wrap {
+      margin: 10px auto 26px;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fff0f3, #ffe0e8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 32px rgba(232, 93, 117, 0.2);
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .envelope-wrap:hover {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    .heart-pulse {
+      font-size: 46px;
+      animation: heartbeat 1.8s ease-in-out infinite;
+      user-select: none;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.16); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.12); }
+      60% { transform: scale(1); }
+    }
+
+    /* Lettera (Step 2) */
+    .letter-box {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(232, 93, 117, 0.14);
+      border-radius: 22px;
+      padding: 24px 24px 10px;
+      margin: 18px 0 26px;
+    }
+
+    .letter-box p {
+      font-size: 0.98rem;
+      margin-bottom: 14px;
+    }
+
+    .signature {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.4rem;
+      color: var(--accent);
+      text-align: right;
+      margin-top: 6px;
+    }
+
+    /* Bottoni */
+    .btn {
+      appearance: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      padding: 15px 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.25s ease,
+                  background 0.25s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f06d85, #e14b67);
+      color: #ffffff;
+      box-shadow: 0 12px 26px rgba(225, 75, 103, 0.34);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 32px rgba(225, 75, 103, 0.42);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-muted);
+      border: 1px solid rgba(45, 31, 38, 0.12);
+      box-shadow: 0 6px 16px rgba(45, 31, 38, 0.06);
+    }
+
+    .btn-secondary:hover {
+      background: #ffffff;
+    }
+
+    .buttons-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 26px;
+      min-height: 56px;
+    }
+
+    #btn-no.floating {
+      position: fixed;
+      z-index: 10;
+      transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.2s ease;
+    }
+
+    .hint {
+      font-size: 0.84rem;
+      color: var(--accent);
+      min-height: 22px;
+      margin-top: 14px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .hint.visible {
+      opacity: 1;
+    }
+
+    /* Step finale */
+    .final-badge {
+      font-size: 56px;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: popIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.3) rotate(-12deg); opacity: 0; }
+      to { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    .date-note {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    /* Indicatori di progresso in basso */
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 28px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(232, 93, 117, 0.22);
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      background: var(--accent);
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 34px 22px;
+        border-radius: 26px;
+      }
+      .letter-box {
+        padding: 18px 18px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sfumature pastello sullo sfondo -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Animazioni cuori / coriandoli -->
+  <canvas id="particles"></canvas>
+
+  <main class="card">
+    <!-- STEP 1: Copertina -->
+    <section class="step active" id="step-1">
+      <span class="eyebrow">Per una persona speciale</span>
+      <div class="envelope-wrap" onclick="goToStep(2)" title="Apri il messaggio">
+        <span class="heart-pulse">💌</span>
+      </div>
+      <h1>Ciao <span class="italic-accent" id="her-name">Nome</span>,</h1>
+      <p>
+        C'è una cosa che devo ditte
+        Clicca su su.
+      </p>
+      <div class="buttons-row">
+        <button class="btn btn-primary" onclick="goToStep(2)">Apri il messaggio</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: La lettera -->
+    <section class="step" id="step-2">
+      <span class="eyebrow">Dal cuore</span>
+      <h2>Ogni volta che <span class="italic-accent">ci sei tu</span></h2>
+      <div class="letter-box">
+        <p>
+          Non so esattamente in quale momento sia successo, ma da quando sei entrata
+          nella mia vita tutto ha iniziato a brillare di più. Ogni giorno è diventato più bello, e ogni pensiero
+        </p>
+        <p>
+          Mi piace il modo in cui sorridi, come riesci a rendere speciale anche
+          una giornata qualunque e la serenità che provo semplicemente stando con te.
+        </p>
+        <p>
+          Non volevo tenermelo più dentro: mi piaci davvero tanto, e vorrei scoprire
+          tutto quello che potremmo vivere insieme.
+        </p>
+        <div class="signature">—Lore Wizz</div>
+      </div>
+      <div class="buttons-row">
+        <button class="btn btn-primary" onclick="goToStep(3)">C'è un'ultima cosa…</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: La domanda -->
+    <section class="step" id="step-3">
+      <span class="eyebrow">La domanda</span>
+      <h2>Vuoi <span class="italic-accent">stare con me</span>?</h2>
+      <p>
+        Prometto risate, complicità, abbracci nei giorni no e mille piccoli ricordi
+        da costruire insieme.
+      </p>
+      <div class="buttons-row">
+        <button class="btn btn-primary" id="btn-yes" onclick="sayYes()">Sì, lo voglio! 💖</button>
+        <button class="btn btn-secondary" id="btn-no">Ci penso…</button>
+      </div>
+      <div class="hint" id="hint-text"></div>
+    </section>
+
+    <!-- STEP 4: Risposta positiva -->
+    <section class="step" id="step-4">
+      <div class="final-badge">🥰</div>
+      <span class="eyebrow">È ufficiale</span>
+      <h2>Mi hai appena reso <span class="italic-accent">felicissimo</span></h2>
+      <p>
+        Non vedo l'ora di vederti, abbracciarti forte e iniziare questo capitolo
+        insieme a te.
+      </p>
+      <div class="date-note">
+        ✨ Scrivimi subito così festeggiamo insieme! ✨
+      </div>
+    </section>
+
+    <!-- Pallini di progresso -->
+    <div class="dots" id="dots">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </main>
+
+  <script>
+    /* ============================================================
+       PERSONALIZZAZIONE RAPIDA: modifica qui i nomi se vuoi!
+       ============================================================ */
+    const NOME_DESTINATARIO = "Giadi"; // Es: "Giulia", "Marco", ecc.
+    const TUO_NOME = "Lore Wizz";       // Es: "Lorenzo"
+
+    document.getElementById("her-name").textContent = NOME_DESTINATARIO;
+    document.querySelector(".signature").textContent = "— " + TUO_NOME;
+
+    /* ============================================================
+       NAVIGAZIONE TRA GLI STEP
+       ============================================================ */
+    function goToStep(stepNumber) {
+      document.querySelectorAll(".step").forEach((el) => el.classList.remove("active"));
+      document.getElementById("step-" + stepNumber).classList.add("active");
+
+      const dots = document.querySelectorAll(".dot");
+      dots.forEach((dot, i) => dot.classList.toggle("active", i === stepNumber - 1));
+    }
+
+    /* ============================================================
+       BOTTONE "CI PENSO..." GIOCOSO
+       ============================================================ */
+    const btnNo = document.getElementById("btn-no");
+    const btnYes = document.getElementById("btn-yes");
+    const hintText = document.getElementById("hint-text");
+
+    const frasiSimpatiche = [
+      "Sicura di voler cliccare qui? 😉",
+      "Dai, guarda com'è bello il bottone rosa accanto!",
+      "Quel tasto è un po' timido, scappa via…",
+      "Io non mi arrendo facilmente 😌",
+      "Ok, mi sa che il destino ha già deciso! ✨"
+    ];
+
+    let tentativi = 0;
+
+    function spostaBottoneNo(e) {
+      if (e) e.preventDefault();
+
+      const margin = 24;
+      const rect = btnNo.getBoundingClientRect();
+      const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
+      const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
+
+      const randomX = margin + Math.random() * (maxX - margin);
+      const randomY = margin + Math.random() * (maxY - margin);
+
+      btnNo.classList.add("floating");
+      btnNo.style.left = randomX + "px";
+      btnNo.style.top = randomY + "px";
+
+      // Mostra una frase simpatica e ingrandisce leggermente il tasto "Sì"
+      hintText.textContent = frasiSimpatiche[tentativi % frasiSimpatiche.length];
+      hintText.classList.add("visible");
+
+      tentativi++;
+      const scala = Math.min(1 + tentativi * 0.06, 1.32);
+      btnYes.style.transform = `scale(${scala})`;
+    }
+
+    btnNo.addEventListener("mouseenter", spostaBottoneNo);
+    btnNo.addEventListener("touchstart", spostaBottoneNo, { passive: false });
+    btnNo.addEventListener("click", spostaBottoneNo);
+
+    /* ============================================================
+       FESTA FINALE QUANDO CLICCA "SÌ"
+       ============================================================ */
+    function sayYes() {
+      btnNo.style.display = "none";
+      goToStep(4);
+      lanciaCoriandoli();
+    }
+
+    /* ============================================================
+       PARTICELLE SFONDO + CORIANDOLI SU CANVAS
+       ============================================================ */
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    let width, height;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Cuoricini morbidi in sottofondo
+    const ambientHearts = Array.from({ length: 22 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: 6 + Math.random() * 10,
+      speedY: 0.25 + Math.random() * 0.45,
+      sway: Math.random() * Math.PI * 2,
+      swaySpeed: 0.008 + Math.random() * 0.012,
+      opacity: 0.15 + Math.random() * 0.28
+    }));
+
+    // Coriandoli/cuori per il gran finale
+    const confetti = [];
+    const colors = ["#e85d75", "#ff8fa3", "#ffb3c1", "#ffd166", "#c77dff", "#ff9f1c"];
+
+    function lanciaCoriandoli() {
+      for (let i = 0; i < 110; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = 3 + Math.random() * 8;
+        confetti.push({
+          x: width / 2,
+          y: height / 2,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity - 4,
+          size: 6 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.2,
+          isHeart: Math.random() > 0.45,
+          life: 1
+        });
+      }
+    }
+
+    function drawHeart(x, y, size, color, alpha, rotation = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(0, topCurveHeight);
+      ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+      ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.25, 0, size);
+      ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.25, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+      ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Cuori ambientali
+      for (const h of ambientHearts) {
+        h.y -= h.speedY;
+        h.sway += h.swaySpeed;
+        const xOffset = Math.sin(h.sway) * 14;
+        if (h.y < -20) {
+          h.y = height + 20;
+          h.x = Math.random() * width;
+        }
+        drawHeart(h.x + xOffset, h.y, h.size, "#e85d75", h.opacity);
+      }
+
+      // Coriandoli finali
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.14; // gravità
+        c.vx *= 0.99;
+        c.rotation += c.rotSpeed;
+        c.life -= 0.007;
+
+        if (c.life <= 0) {
+          confetti.splice(i, 1);
+          continue;
+        }
+
+        if (c.isHeart) {
+          drawHeart(c.x, c.y, c.size * 1.2, c.color, c.life, c.rotation);
+        } else {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rotation);
+          ctx.globalAlpha = c.life;
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.size / 2, -c.size / 4, c.size, c.size / 2);
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
